@@ -8,7 +8,7 @@ Student Task Manager helps a student create, organize, update, and track tasks w
 ## 2. Technology stack
 - Backend: Python 3.11+, Django 5.2 LTS, Django REST Framework
 - Authentication: JWT using `djangorestframework-simplejwt`
-- Database: MySQL 8+
+- Database: SQLite locally; PostgreSQL on Render (MySQL is optional)
 - Frontend starter: HTML, CSS, vanilla JavaScript
 - Version control: Git and GitHub
 
@@ -20,10 +20,10 @@ flowchart TD
     API --> AUTH[JWT Authentication]
     API --> LOGIC[Task and Category Logic]
     LOGIC --> ORM[Django ORM]
-    ORM --> DB[(MySQL Database)]
+    ORM --> DB[(SQLite locally / PostgreSQL on Render)]
 ```
 
-The browser sends JSON requests to Django REST Framework. Protected task endpoints require a valid JWT access token. Django ORM reads and writes records in MySQL.
+The browser sends JSON requests to Django REST Framework. Protected task endpoints require a valid JWT access token. Django ORM reads and writes records in the configured database: SQLite locally, PostgreSQL on Render, or optional MySQL.
 
 ## 4. Main data models
 - **User**: Django's built-in user model stores account identity and a securely hashed password.
@@ -65,7 +65,7 @@ All API routes return JSON. Task and category querysets are restricted to the au
 ## 8. Local setup
 
 ### Prerequisites
-Python 3.11+, Git, and a code editor such as VS Code. MySQL 8+ is only required if you choose MySQL instead of SQLite.
+Python 3.11+, Git, and a code editor such as VS Code. SQLite is used for the simplest local setup. MySQL 8+ is optional.
 
 ### Install and configure
 ```bash
@@ -86,9 +86,9 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-For the easiest local setup, change `DB_ENGINE=mysql` to `DB_ENGINE=sqlite` in `.env`. SQLite requires no MySQL installation, password, or database creation; Django creates `db.sqlite3` when you run migrations.
+For the easiest local setup, set `DB_ENGINE=sqlite` in `.env`. SQLite requires no database server or database creation; Django creates `db.sqlite3` when you run migrations.
 
-To use MySQL instead, keep `DB_ENGINE=mysql` and set `DB_USER` and `DB_PASSWORD` to valid MySQL credentials. Create the database if needed:
+To use MySQL locally instead, install its optional driver with `pip install mysqlclient`, set `DB_ENGINE=mysql`, and provide valid `DB_USER` and `DB_PASSWORD` values. Create the database if needed:
 
 ```sql
 CREATE DATABASE student_task_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -129,15 +129,49 @@ API base URL: `http://127.0.0.1:8000/api/`
 3. Copy `access` from the response.
 4. Send `Authorization: Bearer YOUR_ACCESS_TOKEN` when calling `/api/tasks/`.
 
-## 9. Suggested next steps
+## 9. Render deployment
+
+The backend supports a hosted PostgreSQL database through `DATABASE_URL`. Render supplies this URL when you connect a Render PostgreSQL database to the web service. Do not put production credentials in a committed file.
+
+1. Push the project to GitHub.
+2. In Render, create a PostgreSQL database and a Python web service connected to this repository.
+3. Set the web service root directory to `docs/backend`.
+4. Set the build command to:
+
+   ```text
+   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+   ```
+
+5. Set the start command to:
+
+   ```text
+   gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+   ```
+
+6. Add these web-service environment variables:
+
+   | Key | Value |
+   |---|---|
+   | `DATABASE_URL` | Render PostgreSQL connection string |
+   | `DJANGO_SECRET_KEY` | A generated secret value |
+   | `DJANGO_DEBUG` | `False` |
+   | `CORS_ALLOWED_ORIGINS` | The deployed frontend's exact HTTPS origin |
+
+   Render's `RENDER_EXTERNAL_HOSTNAME` is used as the backend host when `DJANGO_ALLOWED_HOSTS` is not set.
+
+7. Deploy the backend, then set `API_BASE_URL` in `frontend/app.js` to `https://YOUR-BACKEND.onrender.com/api`.
+8. Deploy the `frontend` folder on Netlify. Add its exact HTTPS site origin to the backend's `CORS_ALLOWED_ORIGINS` and redeploy the backend.
+
+Add the final repository and live application URLs and screenshots here after deployment.
+
+## 10. Suggested next steps
 - Add pagination, search, and due-date filters.
 - Add unit tests for permissions and task CRUD.
 - Add email reminders and dashboard charts.
-- Deploy the Django API and frontend with environment-based settings.
 
 The frontend login, registration, task loading, and task creation flow is in `frontend/README.md`.
 
-## 10. Repository structure
+## 11. Repository structure
 ```text
 SWYNEX-Project-Architecture/
 ├── README.md

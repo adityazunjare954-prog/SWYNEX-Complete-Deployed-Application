@@ -4,7 +4,7 @@
 **Project type:** Small full-stack web application  
 **Level:** Beginner-friendly, professional starter  
 **Backend:** Python Django + Django REST Framework  
-**Database:** MySQL
+**Database:** SQLite locally; PostgreSQL for Render deployment (MySQL optional)
 
 ## 1. Product idea
 Students often track assignments, exams, and study activities in different places. This can lead to missed deadlines and poor planning. Student Task Manager provides one place to create tasks, assign due dates, group tasks by subject/category, and monitor progress.
@@ -19,7 +19,7 @@ Students often track assignments, exams, and study activities in different place
 College and university students who want to organize academic and personal study tasks.
 
 ### Scope for the starter version
-Included in the backend starter: account registration, JWT login, category CRUD, task CRUD, per-user data isolation, and MySQL persistence. The frontend supports account registration/sign-in, viewing saved tasks, and creating tasks through the API.
+Included in the backend starter: account registration, JWT login, category CRUD, task CRUD, and per-user data isolation. SQLite is used locally; the deployment configuration supports PostgreSQL, and MySQL is optional.
 
 ## 2. Functional requirements
 1. A visitor can register an account.
@@ -44,7 +44,7 @@ Included in the backend starter: account registration, JWT login, category CRUD,
 | Backend | Python 3.11+, Django 5.2 LTS | Structured framework with ORM, admin, authentication |
 | API | Django REST Framework | Serializers, viewsets, permissions, JSON APIs |
 | Authentication | Simple JWT | Token-based API authentication |
-| Database | MySQL 8+ | Relational storage for users, tasks, categories |
+| Database | SQLite / PostgreSQL | SQLite for local development; PostgreSQL for deployment |
 | Tools | VS Code, Git, GitHub | Development and source control |
 
 ## 5. High-level architecture
@@ -57,16 +57,16 @@ flowchart TD
     AUTH[JWT Authentication]
     APP[Tasks and Categories business logic]
     ORM[Django ORM]
-    MYSQL[(MySQL)]
+    DB[(SQLite locally / PostgreSQL on Render)]
     STUDENT --> FRONT
     FRONT -->|JSON over HTTP / HTTPS| API
     API --> AUTH
     API --> APP
     APP --> ORM
-    ORM --> MYSQL
+    ORM --> DB
 ```
 
-**Request flow:** The student interacts with the frontend. JavaScript sends a JSON request to the Django API. Django validates the token and request data, applies user-level permissions, and uses the Django ORM to read or update MySQL. The API returns a JSON response to the frontend.
+**Request flow:** The student interacts with the frontend. JavaScript sends a JSON request to the Django API. Django validates the token and request data, applies user-level permissions, and uses the Django ORM to read or update the configured database. The API returns a JSON response to the frontend.
 
 ## 6. Data model design
 
