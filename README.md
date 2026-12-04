@@ -162,7 +162,10 @@ The backend supports a hosted PostgreSQL database through `DATABASE_URL`. Render
 7. Deploy the backend, then set `API_BASE_URL` in `frontend/app.js` to `https://YOUR-BACKEND.onrender.com/api`.
 8. Deploy the `frontend` folder on Netlify. Add its exact HTTPS site origin to the backend's `CORS_ALLOWED_ORIGINS` and redeploy the backend.
 
-Add the final repository and live application URLs and screenshots here after deployment.
+### Live Deployment & Repository Links
+- **Live API Root:** https://swynex-app.onrender.com/api/
+- **Django Admin:** https://swynex-app.onrender.com/admin/
+- **GitHub Repository:** https://github.com/adityazunjare954-prog/SWYNEX-Complete-Deployed-Application
 
 ## 10. Suggested next steps
 - Add pagination, search, and due-date filters.
